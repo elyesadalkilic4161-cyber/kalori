@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f0f0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kalori">
+<title>Kalori Takibi</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #222;
+    --border: #2a2a2a;
+    --text: #f0f0f0;
+    --muted: #666;
+    --green: #1D9E75;
+    --amber: #EF9F27;
+    --red: #E24B4A;
+    --green-dim: rgba(29,158,117,0.12);
+    --amber-dim: rgba(239,159,39,0.12);
+    --red-dim: rgba(226,75,74,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 0 0 40px;
+  }
+
+  header {
+    padding: 28px 20px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  header h1 { font-size: 22px; font-weight: 500; letter-spacing: -0.5px; }
+  header p { font-size: 12px; color: var(--muted); margin-top: 3px; font-family: 'DM Mono', monospace; }
+
+  .date-badge {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 99px;
+  }
+
+  .ring-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 0 24px;
+    position: relative;
+  }
+
+  .ring-wrap { position: relative; width: 180px; height: 180px; }
+  .ring-wrap svg { width: 180px; height: 180px; }
+
+  #ring-track { stroke: var(--surface); }
+  #ring-fill {
+    stroke: var(--green);
+    stroke-dasharray: 471.24;
+    stroke-dashoffset: 471.24;
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: 90px 90px;
+    transition: stroke-dashoffset 0.6s cubic-bezier(.4,0,.2,1), stroke 0.4s;
+  }
+
+  .ring-center {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+
+  .ring-total { font-size: 36px; font-weight: 300; font-family: 'DM Mono', monospace; letter-spacing: -1px; }
+  .ring-unit { font-size: 12px; color: var(--muted); margin-top: 2px; font-family: 'DM Mono', monospace; }
+
+  .ring-sub {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    padding: 0 16px 16px;
+  }
+
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 10px;
+    text-align: center;
+  }
+
+  .stat-val { font-size: 20px; font-weight: 400; font-family: 'DM Mono', monospace; }
+  .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 4px; letter-spacing: 0.5px; text-transform: uppercase; }
+
+  .section { padding: 0 16px; margin-bottom: 12px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+  }
+
+  .card-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .input-group { display: flex; flex-direction: column; gap: 8px; }
+
+  input[type="text"], input[type="number"] {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    padding: 12px 14px;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.2s;
+  }
+
+  input:focus { border-color: var(--green); }
+  input::placeholder { color: var(--muted); }
+
+  .add-btn {
+    background: var(--green);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 13px;
+    cursor: pointer;
+    width: 100%;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .add-btn:active { transform: scale(0.97); opacity: 0.85; }
+
+  .notif-btn {
+    background: var(--surface2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 12px;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .notif-btn.active {
+    background: var(--green-dim);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  .log-empty {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 20px 0;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .log-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .log-item:last-child { border-bottom: none; }
+
+  .log-name { font-size: 14px; color: var(--text); }
+  .log-kcal { font-size: 14px; font-family: 'DM Mono', monospace; color: var(--green); }
+  .log-del {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 0 0 0 10px;
+    line-height: 1;
+    transition: color 0.2s;
+  }
+  .log-del:hover { color: var(--red); }
+
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--text);
+    color: var(--bg);
+    padding: 12px 22px;
+    border-radius: 99px;
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(.4,0,.2,1);
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 99;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .goal-hit {
+    background: var(--red-dim);
+    border: 1px solid var(--red);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--red);
+    text-align: center;
+    margin-bottom: 12px;
+    display: none;
+  }
+
+  .goal-hit.show { display: block; }
+
+  .install-hint {
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 16px 20px 0;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Kalori</h1>
+    <p>Günlük hedef: 1500 kcal</p>
+  </div>
+  <div class="date-badge" id="date-badge"></div>
+</header>
+
+<div class="ring-section">
+  <div class="ring-wrap">
+    <svg viewBox="0 0 180 180">
+      <circle id="ring-track" cx="90" cy="90" r="75" fill="none" stroke-width="12"/>
+      <circle id="ring-fill" cx="90" cy="90" r="75" fill="none" stroke-width="12"/>
+    </svg>
+    <div class="ring-center">
+      <div class="ring-total" id="total-display">0</div>
+      <div class="ring-unit">kcal</div>
+    </div>
+  </div>
+  <div class="ring-sub" id="ring-sub">1500 kcal kaldı</div>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat-val" id="stat-eaten">0</div>
+    <div class="stat-lbl">Öğün</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val" id="stat-remain">1500</div>
+    <div class="stat-lbl">Kalan</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val" id="stat-pct">0%</div>
+    <div class="stat-lbl">Doluluk</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="goal-hit" id="goal-hit">
+    Günlük 1500 kalori hedefine ulaştın!
+  </div>
+</div>
+
+<div class="section">
+  <div class="card">
+    <div class="card-title">Yemek Ekle</div>
+    <div class="input-group">
+      <input type="text" id="food-name" placeholder="Yemek adı (örn. Yumurta)">
+      <input type="number" id="food-kcal" placeholder="Kalori miktarı (kcal)" min="1">
+      <button class="add-btn" onclick="addFood()">Ekle</button>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <button class="notif-btn" id="notif-btn" onclick="requestNotif()">
+    <span>🔔</span> Bildirim iznini etkinleştir
+  </button>
+</div>
+
+<div class="section">
+  <div class="card">
+    <div class="card-title">Bugün Yediklerim</div>
+    <div id="log-list"><div class="log-empty">— henüz yemek eklenmedi —</div></div>
+  </div>
+</div>
+
+<p class="install-hint">
+  Ana ekrana eklemek için tarayıcı menüsünden<br>
+  "Ana ekrana ekle" seçeneğini kullan.
+</p>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const GOAL = 1500;
+const TODAY = new Date().toDateString();
+const STORE_KEY = 'kalori_' + TODAY;
+
+let items = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
+let notifGranted = Notification.permission === 'granted';
+
+// Date badge
+const d = new Date();
+const days = ['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+const months = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+document.getElementById('date-badge').textContent = days[d.getDay()] + ' ' + d.getDate() + ' ' + months[d.getMonth()];
+
+function save() { localStorage.setItem(STORE_KEY, JSON.stringify(items)); }
+
+function showToast(msg, dur=2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), dur);
+}
+
+function render() {
+  const total = items.reduce((s, i) => s + i.kcal, 0);
+  const remaining = Math.max(0, GOAL - total);
+  const pct = Math.min(total / GOAL, 1);
+
+  document.getElementById('total-display').textContent = total;
+  document.getElementById('stat-eaten').textContent = items.length;
+  document.getElementById('stat-remain').textContent = remaining;
+  document.getElementById('stat-pct').textContent = Math.round(pct * 100) + '%';
+  document.getElementById('ring-sub').textContent = remaining > 0 ? remaining + ' kcal kaldı' : 'Hedefe ulaştın! 🎯';
+
+  const circ = 2 * Math.PI * 75;
+  const offset = circ * (1 - pct);
+  const ring = document.getElementById('ring-fill');
+  ring.style.strokeDasharray = circ;
+  ring.style.strokeDashoffset = offset;
+  ring.style.stroke = pct >= 1 ? '#E24B4A' : pct >= 0.8 ? '#EF9F27' : '#1D9E75';
+
+  document.getElementById('goal-hit').classList.toggle('show', pct >= 1);
+
+  const list = document.getElementById('log-list');
+  if (items.length === 0) {
+    list.innerHTML = '<div class="log-empty">— henüz yemek eklenmedi —</div>';
+  } else {
+    list.innerHTML = items.map((item, i) =>
+      `<div class="log-item">
+        <span class="log-name">${item.name}</span>
+        <span style="display:flex;align-items:center;gap:8px;">
+          <span class="log-kcal">${item.kcal}</span>
+          <button class="log-del" onclick="removeFood(${i})">×</button>
+        </span>
+      </div>`
+    ).join('');
+  }
+
+  updateNotifBtn();
+}
+
+function addFood() {
+  const name = document.getElementById('food-name').value.trim();
+  const kcal = parseInt(document.getElementById('food-kcal').value);
+  if (!name || !kcal || kcal <= 0) { showToast('Yemek adı ve kalori gir'); return; }
+
+  const prevTotal = items.reduce((s, i) => s + i.kcal, 0);
+  items.push({ name, kcal });
+  save();
+
+  document.getElementById('food-name').value = '';
+  document.getElementById('food-kcal').value = '';
+  render();
+
+  const newTotal = prevTotal + kcal;
+  if (newTotal >= GOAL && prevTotal < GOAL) {
+    sendNotification();
+    showToast('1500 kaloriye ulaştın! 🎯', 3500);
+  }
+}
+
+function removeFood(i) {
+  items.splice(i, 1);
+  save();
+  render();
+}
+
+function requestNotif() {
+  if (!('Notification' in window)) { showToast('Bu tarayıcı bildirimleri desteklemiyor'); return; }
+  if (Notification.permission === 'granted') { showToast('Bildirimler zaten aktif!'); return; }
+  Notification.requestPermission().then(p => {
+    notifGranted = p === 'granted';
+    if (notifGranted) {
+      showToast('Bildirimler etkinleştirildi!');
+    } else {
+      showToast('Bildirim izni verilmedi');
+    }
+    updateNotifBtn();
+  });
+}
+
+function updateNotifBtn() {
+  const btn = document.getElementById('notif-btn');
+  if (Notification.permission === 'granted') {
+    btn.innerHTML = '<span>✓</span> Bildirimler aktif';
+    btn.classList.add('active');
+  } else {
+    btn.innerHTML = '<span>🔔</span> Bildirim iznini etkinleştir';
+    btn.classList.remove('active');
+  }
+}
+
+function sendNotification() {
+  if (Notification.permission === 'granted') {
+    new Notification('Günlük Hedefe Ulaştın! 🎯', {
+      body: '1500 kaloriyi tamamladın. Bugünlük bu kadar yeter!',
+    });
+  }
+}
+
+render();
+</script>
+</body>
+</html>
